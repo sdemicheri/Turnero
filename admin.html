@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Consultorio</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+</head>
+<body class="admin-body">
+
+  <div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-cruz">✚</span>
+        <div>
+          <div class="sidebar-title" id="sidebar-nombre">San Martín</div>
+          <div class="sidebar-sub">Panel de gestión</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" onclick="showSection('hoy')">
+          <span class="nav-icon">📋</span> Turnos de hoy
+        </a>
+        <a href="#" class="nav-item" onclick="showSection('semana')">
+          <span class="nav-icon">📅</span> Ver semana
+        </a>
+        <a href="#" class="nav-item" onclick="showSection('recordatorios')">
+          <span class="nav-icon">🔔</span> Recordatorios
+        </a>
+        <a href="#" class="nav-item" onclick="showSection('medicos')">
+          <span class="nav-icon">👩‍⚕️</span> Profesionales
+        </a>
+        <a href="#" class="nav-item" onclick="showSection('configuracion')">
+          <span class="nav-icon">⚙️</span> Configuración
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="index.html" class="btn-ver-web">Ver sitio del paciente →</a>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="admin-main">
+
+      <!-- TURNOS DE HOY -->
+      <section class="admin-section" id="sec-hoy">
+        <div class="admin-header">
+          <div>
+            <h1 class="admin-title">Turnos de hoy</h1>
+            <p class="admin-date" id="fecha-hoy"></p>
+          </div>
+          <button class="btn-agregar" onclick="abrirModalNuevoTurno()">+ Nuevo turno</button>
+        </div>
+
+        <div class="stats-row" id="stats-hoy"></div>
+
+        <div class="filtros-row">
+          <select id="filtro-medico" onchange="renderTurnosHoy()">
+            <option value="">Todos los profesionales</option>
+          </select>
+          <select id="filtro-estado" onchange="renderTurnosHoy()">
+            <option value="">Todos los estados</option>
+            <option value="confirmado">Confirmados</option>
+            <option value="pendiente">Pendientes</option>
+            <option value="cancelado">Cancelados</option>
+          </select>
+        </div>
+
+        <div class="turnos-tabla" id="tabla-hoy"></div>
+      </section>
+
+      <!-- VISTA SEMANA -->
+      <section class="admin-section hidden" id="sec-semana">
+        <div class="admin-header">
+          <h1 class="admin-title">Vista semanal</h1>
+        </div>
+        <div class="semana-grid" id="semana-grid"></div>
+      </section>
+
+      <!-- RECORDATORIOS -->
+      <section class="admin-section hidden" id="sec-recordatorios">
+        <div class="admin-header">
+          <h1 class="admin-title">Recordatorios</h1>
+        </div>
+        <div class="recordatorios-info">
+          <div class="info-box">
+            <strong>¿Cómo funcionan?</strong><br>
+            Cada día a las 18:00 el sistema detecta los turnos del día siguiente y envía un mensaje de WhatsApp automático a cada paciente. Aquí podés ver el historial y simular envíos.
+          </div>
+        </div>
+        <div class="recordatorios-tabla" id="tabla-recordatorios"></div>
+        <button class="btn-agregar" style="margin-top:16px" onclick="simularRecordatorios()">Simular envío de recordatorios de mañana</button>
+      </section>
+
+      <!-- PROFESIONALES -->
+      <section class="admin-section hidden" id="sec-medicos">
+        <div class="admin-header">
+          <h1 class="admin-title">Profesionales</h1>
+          <button class="btn-agregar" onclick="abrirModalMedico()">+ Agregar profesional</button>
+        </div>
+        <div id="lista-medicos-admin"></div>
+      </section>
+
+      <!-- CONFIGURACIÓN -->
+      <section class="admin-section hidden" id="sec-configuracion">
+        <div class="admin-header">
+          <h1 class="admin-title">Configuración</h1>
+        </div>
+        <div class="config-card">
+          <h3>Datos del consultorio</h3>
+          <div class="form-group">
+            <label>Nombre del consultorio</label>
+            <input type="text" id="cfg-nombre" placeholder="Ej: Consultorio San Martín">
+          </div>
+          <div class="form-group">
+            <label>Dirección</label>
+            <input type="text" id="cfg-direccion" placeholder="Ej: Av. San Martín 1234, Villa María">
+          </div>
+          <div class="form-group">
+            <label>Teléfono de contacto</label>
+            <input type="tel" id="cfg-telefono" placeholder="Ej: 353 453 2000">
+          </div>
+          <div class="form-group">
+            <label>Mensaje de recordatorio (plantilla)</label>
+            <textarea id="cfg-mensaje" rows="4">Hola {nombre}! Te recordamos tu turno para mañana con {medico} a las {hora} hs. Si no podés asistir respondé CANCELAR. — Consultorio {consultorio}</textarea>
+          </div>
+          <button class="btn-next" onclick="guardarConfig()">Guardar cambios</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL NUEVO TURNO -->
+  <div class="modal-overlay hidden" id="modal-turno">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Nuevo turno manual</h3>
+        <button class="modal-close" onclick="cerrarModal('modal-turno')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Profesional</label>
+        <select id="modal-medico"></select>
+      </div>
+      <div class="form-group">
+        <label>Nombre del paciente</label>
+        <input type="text" id="modal-nombre" placeholder="Nombre y apellido">
+      </div>
+      <div class="form-group">
+        <label>WhatsApp</label>
+        <input type="tel" id="modal-tel" placeholder="351 123 4567">
+      </div>
+      <div class="form-group">
+        <label>Fecha y hora</label>
+        <input type="datetime-local" id="modal-fecha">
+      </div>
+      <div class="form-group">
+        <label>Motivo</label>
+        <input type="text" id="modal-motivo" placeholder="Opcional">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-back" onclick="cerrarModal('modal-turno')">Cancelar</button>
+        <button class="btn-next" onclick="guardarNuevoTurno()">Guardar turno</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO MÉDICO -->
+  <div class="modal-overlay hidden" id="modal-medico">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Agregar profesional</h3>
+        <button class="modal-close" onclick="cerrarModal('modal-medico')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" id="med-nombre" placeholder="Ej: Dra. García">
+      </div>
+      <div class="form-group">
+        <label>Especialidad</label>
+        <input type="text" id="med-esp" placeholder="Ej: Odontología general">
+      </div>
+      <div class="form-group">
+        <label>Días de atención</label>
+        <div class="checkbox-dias">
+          <label><input type="checkbox" name="dias-med" value="Lun"> Lun</label>
+          <label><input type="checkbox" name="dias-med" value="Mar"> Mar</label>
+          <label><input type="checkbox" name="dias-med" value="Mié"> Mié</label>
+          <label><input type="checkbox" name="dias-med" value="Jue"> Jue</label>
+          <label><input type="checkbox" name="dias-med" value="Vie"> Vie</label>
+          <label><input type="checkbox" name="dias-med" value="Sáb"> Sáb</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Horario de atención</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="time" id="med-desde" value="09:00" style="flex:1">
+          <span>a</span>
+          <input type="time" id="med-hasta" value="13:00" style="flex:1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Duración de cada turno</label>
+        <select id="med-duracion">
+          <option value="15">15 minutos</option>
+          <option value="20">20 minutos</option>
+          <option value="30" selected>30 minutos</option>
+          <option value="45">45 minutos</option>
+          <option value="60">60 minutos</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-back" onclick="cerrarModal('modal-medico')">Cancelar</button>
+        <button class="btn-next" onclick="guardarMedico()">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

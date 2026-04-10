@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turnos — Consultorio</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+</head>
+<body class="paciente-body">
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-cruz">✚</span>
+        <span class="logo-text">Consultorio <strong id="nombre-consultorio">San Martín</strong></span>
+      </div>
+      <a href="admin.html" class="btn-admin-link">Panel profesional →</a>
+    </div>
+  </header>
+
+  <main class="main-paciente">
+    <div class="hero">
+      <h1>Sacá tu turno <br><em>en segundos</em></h1>
+      <p class="hero-sub">Elegí el profesional, el día y el horario. Sin llamadas, sin esperas.</p>
+    </div>
+
+    <div class="wizard-card">
+
+      <!-- PASO INDICADOR -->
+      <div class="steps-bar">
+        <div class="step-item active" id="step-ind-1">
+          <div class="step-circle">1</div>
+          <span>Profesional</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" id="step-ind-2">
+          <div class="step-circle">2</div>
+          <span>Día y horario</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item" id="step-ind-3">
+          <div class="step-circle">3</div>
+          <span>Tus datos</span>
+        </div>
+      </div>
+
+      <!-- PASO 1: Médico -->
+      <div class="step-content" id="step1">
+        <h2 class="step-title">¿Con quién querés atenderte?</h2>
+        <div id="lista-medicos" class="medicos-grid"></div>
+        <div class="step-actions">
+          <button class="btn-next" id="btn-1-2" onclick="goStep(2)" disabled>Elegir horario →</button>
+        </div>
+      </div>
+
+      <!-- PASO 2: Día y horario -->
+      <div class="step-content hidden" id="step2">
+        <h2 class="step-title">¿Cuándo querés venir?</h2>
+
+        <div class="dias-section">
+          <p class="section-label">Días disponibles</p>
+          <div id="dias-grid" class="dias-grid"></div>
+        </div>
+
+        <div class="horarios-section hidden" id="horarios-section">
+          <p class="section-label" id="horarios-label">Horarios disponibles</p>
+          <div id="slots-grid" class="slots-grid"></div>
+        </div>
+
+        <div class="step-actions">
+          <button class="btn-back" onclick="goStep(1)">← Volver</button>
+          <button class="btn-next" id="btn-2-3" onclick="goStep(3)" disabled>Ingresar mis datos →</button>
+        </div>
+      </div>
+
+      <!-- PASO 3: Datos paciente -->
+      <div class="step-content hidden" id="step3">
+        <h2 class="step-title">Tus datos</h2>
+
+        <div class="resumen-turno" id="resumen-turno"></div>
+
+        <div class="form-group">
+          <label>Nombre y apellido *</label>
+          <input type="text" id="inp-nombre" placeholder="Ej: María González" required>
+        </div>
+        <div class="form-group">
+          <label>WhatsApp *</label>
+          <input type="tel" id="inp-tel" placeholder="Ej: 351 123 4567" required>
+        </div>
+        <div class="form-group">
+          <label>Motivo de consulta <span class="opcional">(opcional)</span></label>
+          <input type="text" id="inp-motivo" placeholder="Ej: control anual, dolor de muela...">
+        </div>
+        <div class="form-group">
+          <label>Es tu primera vez en el consultorio?</label>
+          <div class="radio-group">
+            <label class="radio-label"><input type="radio" name="primera" value="si"> Sí, soy paciente nuevo</label>
+            <label class="radio-label"><input type="radio" name="primera" value="no" checked> No, ya fui antes</label>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button class="btn-back" onclick="goStep(2)">← Volver</button>
+          <button class="btn-next btn-confirmar" onclick="confirmarTurno()">Confirmar turno ✓</button>
+        </div>
+      </div>
+
+      <!-- CONFIRMACIÓN -->
+      <div class="step-content hidden" id="step4">
+        <div class="confirmacion">
+          <div class="check-circle">✓</div>
+          <h2>¡Turno confirmado!</h2>
+          <div class="confirmacion-detalle" id="confirmacion-detalle"></div>
+          <p class="confirmacion-sub">Recibirás un recordatorio por WhatsApp el día anterior a tu turno.</p>
+          <button class="btn-next" onclick="nuevoTurno()">Sacar otro turno</button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/paciente.js"></script>
+</body>
+</html>
